@@ -64,8 +64,48 @@ app.get('/env.js', (req, res) => {
     res.send(`window.ENV = ${JSON.stringify(config)};`);
 });
 
+// Verifies the caller's Firebase ID token by reading their own users/{uid} doc through the
+// Firestore REST API: Firestore rejects invalid or expired tokens, and the rules only let a
+// user read their own doc, so a 200 with type == 'admin' proves an admin is calling.
+async function requireAdmin(req, res, next) {
+    const env = loadEnv();
+    const projectId = process.env.FIREBASE_PROJECT_ID || env.FIREBASE_PROJECT_ID;
+    const match = /^Bearer\s+([\w-]+\.([\w-]+)\.[\w-]+)$/.exec(req.get('Authorization') || '');
+    if (!match) return res.status(401).json({ success: false, error: 'Missing ID token' });
+    if (!projectId) return res.status(503).json({ success: false, error: 'FIREBASE_PROJECT_ID is not configured' });
+
+    let uid;
+    try {
+        uid = JSON.parse(Buffer.from(match[2], 'base64url').toString('utf8')).user_id;
+    } catch {
+        return res.status(401).json({ success: false, error: 'Invalid ID token' });
+    }
+    if (typeof uid !== 'string' || !/^[\w-]{1,128}$/.test(uid)) {
+        return res.status(401).json({ success: false, error: 'Invalid ID token' });
+    }
+
+    try {
+        const host = process.env.FIRESTORE_EMULATOR_HOST
+            ? `http://${process.env.FIRESTORE_EMULATOR_HOST}`
+            : 'https://firestore.googleapis.com';
+        const url = `${host}/v1/projects/${encodeURIComponent(projectId)}` +
+            `/databases/(default)/documents/users/${uid}`;
+        const response = await fetch(url, { headers: { Authorization: `Bearer ${match[1]}` } });
+        if (response.status === 401) return res.status(401).json({ success: false, error: 'Invalid ID token' });
+        if (!response.ok) return res.status(403).json({ success: false, error: 'Forbidden' });
+        const userDoc = await response.json();
+        if (userDoc.fields?.type?.stringValue !== 'admin') {
+            return res.status(403).json({ success: false, error: 'Forbidden' });
+        }
+    } catch (err) {
+        console.error('[API] Admin check failed:', err);
+        return res.status(503).json({ success: false, error: 'Could not verify admin' });
+    }
+    next();
+}
+
 // Admin API: Run Cloudinary cleanup script (Only works when running server.js locally)
-app.post('/api/cleanup', (req, res) => {
+app.post('/api/cleanup', requireAdmin, (req, res) => {
     const { exec } = require('child_process');
 
     console.log('[API] Running orphaned images cleanup...');
@@ -82,7 +122,7 @@ app.post('/api/cleanup', (req, res) => {
         const deletedCount = match ? parseInt(match[1]) : 0;
 
         console.log(`[API] Cleanup finished. Deleted ${deletedCount} images.`);
-        res.json({ success: true, deletedCount, logs: stdout });
+        res.json({ success: true, deletedCount });
     });
 });
 
@@ -94,8 +134,13 @@ app.use((req, res, next) => {
     next();
 });
 
-// Serve static files from current directory
-app.use(express.static(__dirname));
+// Serve only the public web app. The project root also holds admin-tools (incl. the
+// service-account key), the iOS app, model sources and config, which must never be served.
+const PUBLIC_DIRS = ['assets', 'css', 'js', 'pages'];
+const PUBLIC_FILES = ['index.html', 'manifest.json', 'sw.js', 'firebase-config.js'];
+
+PUBLIC_DIRS.forEach(dir => app.use(`/${dir}`, express.static(path.join(__dirname, dir))));
+PUBLIC_FILES.forEach(file => app.get(`/${file}`, (req, res) => res.sendFile(path.join(__dirname, file))));
 
 // Catch-all route for SPA navigation
 // Static asset extensions (non-HTML) that are not found should return 404,
