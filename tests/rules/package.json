@@ -3,7 +3,7 @@
     "private": true,
     "type": "module",
     "scripts": {
-        "test": "firebase emulators:exec --only firestore --project demo-hazard \"node --test firestore.rules.test.js\""
+        "test": "firebase emulators:exec --only firestore --project demo-hazard \"$npm_node_execpath --test firestore.rules.test.js\""
     },
     "devDependencies": {
         "@firebase/rules-unit-testing": "6.0.0",
