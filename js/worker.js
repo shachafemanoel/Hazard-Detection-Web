@@ -8,8 +8,9 @@ importScripts('https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.17.0/dist/tf.min.
 
 let model = null;
 let currentModelType = null; // 'live' or 'static'
-const MODEL_PATH_LIVE = '/assets/models/YOLO12n/model.json';
-const MODEL_PATH_STATIC = '/assets/models/YOLO26n/model.json';
+// Resolved against this worker's URL so the app also works when served from a subpath.
+const MODEL_PATH_LIVE = new URL('../assets/models/YOLO12n/model.json', self.location).href;
+const MODEL_PATH_STATIC = new URL('../assets/models/YOLO26n/model.json', self.location).href;
 const LABELS = ['Crack', 'Pothole']; // Swapped Crack and Pothole
 const NMS_IOU_THRESHOLD = 0.45;
 const NMS_SCORE_THRESHOLD = 0.4;

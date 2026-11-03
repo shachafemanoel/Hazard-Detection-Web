@@ -53,7 +53,7 @@ The live-detection and report-creation flows are mid-upgrade. **Before modifying
 ## Configuration files
 
 - `Info.plist` — permission strings (`NSCameraUsageDescription`, `NSLocationWhenInUseUsageDescription`, `NSPhotoLibraryUsageDescription`), Cloudinary/Mapbox keys, and (post-M6) `BGTaskSchedulerPermittedIdentifiers`.
-- `Config.xcconfig.template`, `Secrets.xcconfig.example` — keep populated values out of git; refer to `CONFIGURATION_DEBUG.md` and `FIREBASE_SETUP.md`.
+- `Config.xcconfig.template`, `Secrets.xcconfig.example` — keep populated values out of git; refer to `FIREBASE_SETUP.md`.
 - `GoogleService-Info.plist` — required for Firebase; not committed.
 
 ## When working on this app

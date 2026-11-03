@@ -37,4 +37,4 @@ MAPBOX_ACCESS_TOKEN = YOUR_MAPBOX_TOKEN_HERE
 // ========================================
 // CLOUDINARY_CLOUD_NAME = dxyz123abc
 // CLOUDINARY_UPLOAD_PRESET = hazard_detection_unsigned
-// MAPBOX_ACCESS_TOKEN = pk.eyJ1IjoieW91cnVzZXJuYW1lIiwiYSI6ImNrNzg5...
+// MAPBOX_ACCESS_TOKEN = YOUR_MAPBOX_PUBLIC_TOKEN

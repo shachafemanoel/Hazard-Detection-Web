@@ -1,115 +1,118 @@
-# 🛣️ Road Hazard Detection System
+# Road Hazard Detection
 
-<p align="center">
-  <img src="https://img.shields.io/badge/version-3.0-blue.svg" alt="Version">
-  <img src="https://img.shields.io/badge/platform-PWA-success.svg" alt="Platform">
-  <img src="https://img.shields.io/badge/TensorFlow.js-YOLO26n-orange.svg" alt="ML">
-  <img src="https://img.shields.io/badge/Firebase-Firestore-yellow.svg" alt="DB">
-  <img src="https://img.shields.io/badge/Mapbox-GL_JS-blueviolet.svg" alt="Maps">
-  <img src="https://img.shields.io/badge/license-MIT-green.svg" alt="License">
-</p>
+Detect potholes and cracks from a phone camera, attach the location, and turn them into reports a city team can triage. Runs as a web PWA and as a native iOS app, with on-device inference on both.
 
-## 📌 Overview
+![Detection demo: YOLO26n finds a pothole in a street photo](docs/images/demo-detect.jpg)
 
-A high-performance **Mobile-First Progressive Web App (PWA)** designed to identify road hazards such as potholes, cracks, bumps, and debris using a custom Object Detection model. The system utilizes **client-side Machine Learning** for real-time detection, captures precise **geolocation data** (GPS + Reverse Geocoding), and manages a cloud-based reporting database via **Google Firebase**, with images stored securely in **Cloudinary**.
+**Try it locally (no account, no backend):**
 
----
+```bash
+python3 -m http.server 8000   # from the repo root
+# open http://localhost:8000/demo/
+```
 
-## ✨ Key Features
+The [demo](demo/) runs the project's real models and Web Worker on sample photos or your own, and walks through the access rules with fictional data.
 
-- **📱 Mobile-First PWA:** Installable directly on iOS/Android as a standalone app, fully optimized for mobile devices.
-- **🧠 Client-Side Machine Learning:** Custom TensorFlow.js YOLO26n model runs in your browser using a dedicated Web Worker to ensure a buttery smooth UI at 60 FPS.
-- **📍 Live Detection & Tracking:** Real-time object tracking across frames utilizing Intersection over Union (IoU) with a built-in anti-spam cooldown mechanism.
-- **🗺️ Interactive Map Dashboard:** Mapbox GL JS integration with custom markers, popups, and intuitive reverse geocoding via OSM Nominatim.
-- **☁️ Cloud & Analytics:** Firebase Authentication (Email/Password + Google Login), Firestore Database with role-based access, and direct Cloudinary image uploads.
-- **🔒 Secure Architecture:** Strict Firestore Security Rules ensuring transactional consistency and robust data protection.
+| Comparing the two models | Who can do what |
+|---|---|
+| ![YOLO12n finds two hazards that the end-to-end model misses](docs/images/demo-models.jpg) | ![Allowed and denied actions per role, checked against the rules](docs/images/demo-rules.png) |
 
----
+## The problem
 
-## 🛠️ Technical Stack
+Road damage is reported late and inconsistently, often with no photo or exact location. We wanted reporting to take one tap: point the camera, let the model flag the hazard, and file a report with the image, GPS position and address, while an admin dashboard tracks each report from *new* to *fixed*.
 
-### Frontend & UI
-- **HTML5 & Vanilla CSS** (Tailwind CSS, Glassmorphism, Custom Animations)
-- **Vanilla JavaScript (ES6+)**
-- **Service Workers:** Offline support and caching mechanism
-- **Web Workers:** Inference offloading to an isolated thread
+## What we built
 
-### ML Engine
-- **TensorFlow.js**
-- **Custom YOLO26n-based Model**
+| Part | What it does |
+|---|---|
+| **Web PWA** | Live camera detection and photo upload, Mapbox map, filterable report table, admin status workflow. Installable, works offline for the shell. |
+| **Native iOS app** (SwiftUI) | Core ML detection through Vision/AVFoundation, the same report schema, and an offline-first upload queue. |
+| **Backend** | Firebase Auth (email + Google), Firestore with role-based security rules, Cloudinary for images, and a Node server for local hosting and the admin cleanup job. |
+| **Models** | Two YOLO detectors (crack, pothole) trained on Kaggle, exported to TensorFlow.js and Core ML. |
 
-### Backend & Cloud Infrastructure
-- **Google Firebase:** Authentication, Firestore DB, Analytics
-- **Cloudinary:** Efficient Image Storage
-- **Node.js:** Local server and Cloudinary orphaned images cleanup scripts
+## Architecture
 
-### Maps & Geolocation
-- **Mapbox GL JS**
-- **OSM Nominatim API** (Reverse Geocoding)
-- **exif-js** (GPS metadata extraction for gallery uploads)
+```mermaid
+flowchart LR
+    subgraph Client["Browser / iPhone"]
+        Cam[Camera or photo] --> W["Inference<br/>(Web Worker · TF.js / Core ML)"]
+        W --> T["Tracker<br/>dedupe across frames"]
+        T --> R[Report draft]
+        R --> Q["Offline queue<br/>(iOS · SwiftData)"]
+    end
+    Q --> CL[(Cloudinary<br/>images)]
+    Q --> FS[(Firestore<br/>reports)]
+    R --> GEO[Reverse geocoding]
+    FS --> D["Dashboard<br/>map · table · status"]
+    Rules{{"firestore.rules<br/>roles · schema · counter"}} -.enforces.-> FS
+```
 
----
+## Engineering decisions
 
-## 🚀 Getting Started
+| Decision | Why | Trade-off |
+|---|---|---|
+| **Inference on the device, in a Web Worker** | No server GPU costs, works with a weak signal, and photos never leave the phone unless a report is filed. The worker keeps the camera view and map responsive. | Accuracy is capped by what a nano model can run on a phone. |
+| **Two models for two jobs** | Uploads use **YOLO26n**, an end-to-end model that needs no NMS step. Live video uses **YOLO12n** with NMS (IoU 0.45). On the demo's sample photos it flags more low-contrast damage, so try both. | Two models to keep in sync and cache (~11 MB together). |
+| **Track hazards across frames before reporting** | A pothole stays in view for many frames. IoU matching plus a small state machine (*tentative → confirmed → reported*) files it once. Above ~50 km/h the confidence threshold drops so fast-passing hazards still register. | More state to reason about than per-frame detection. |
+| **Security lives in Firestore rules, not the UI** | Any client can call Firestore directly, so the rules decide: roles can't be self-assigned, reports are schema-checked on create, and the report counter can only advance by one. | Rules are harder to test than app code, so they have their own emulator suite. |
+| **Offline-first reports on iOS** | Queued reports are stored with SwiftData and uploaded by a background `URLSession`, with retries at 1 s, 4 s, 16 s, then 60 s. A client-generated `clientReportId` makes each Firestore write idempotent, so a retry never creates a duplicate. | The queue adds a persistence layer and its own failure states. |
+| **Config injected at runtime** | `server.js` serves `/env.js` from environment variables, so keys aren't committed for the Node deployment. | Firebase web keys are public by design, so they're restricted in the cloud consoles rather than hidden. |
 
-### Prerequisites
-Make sure you have [Node.js](https://nodejs.org/) installed on your local machine.
+## Security and testing
 
-### Installation
+- **Firestore rules** ([`firestore.rules`](firestore.rules)): role assignment, report schema validation and counter integrity, covered by **24 emulator tests** in [`tests/rules`](tests/rules).
+- **Node server** ([`server.js`](server.js)): serves only the public web app. The admin cleanup endpoint requires a verified admin ID token.
+- **Images and builds**: credentials are excluded from Docker images and Firebase Hosting.
 
-1. **Clone the repository:**
-   ```bash
-   git clone https://github.com/your-username/road-hazard-detection.git
-   cd road-hazard-detection
-   ```
+```bash
+cd tests/rules && npm install && npm test   # needs Java for the Firestore emulator
+```
 
-2. **Install local dependencies (Server & Admin Tools):**
-   ```bash
-   npm install
-   cd admin-tools && npm install && cd ..
-   ```
+## Team and my role
 
-3. **Environment Configuration:**
-   - Configure Firebase locally in `firebase-config.js` and `.firebaserc`.
-   - Setup your environment variables using the `.env` template (Cloudinary URL, Mapbox Token, Firebase Config).
-   - Place your `serviceAccountKey.json` inside the `admin-tools/` directory for cleanup admin scripts.
+Built as a two-person team with [Nirel Jano](https://github.com/NirelJano). We designed the architecture and trained the models together, and both worked on the web app.
 
-4. **Run the local development server:**
-   ```bash
-   npm start
-   ```
-   The application will be accessible at `http://localhost:3000`.
+**My focus:**
+- The native iOS app: Core ML detection, the shared report pipeline, and the offline queue with background uploads.
+- The Firestore security model and its emulator tests.
+- The security review and hardening of the server and deployment config.
 
----
+## Tech stack
 
-## 🏗️ Project Architecture
+**ML:** Ultralytics YOLO (YOLO26n, YOLO12n) · TensorFlow.js · Core ML · Vision
+**Web:** Vanilla JS (ES modules) · Web Workers · Service Worker · Tailwind · Mapbox GL JS
+**iOS:** Swift · SwiftUI · SwiftData · AVFoundation · background URLSession
+**Backend:** Firebase Auth · Firestore + security rules · Cloudinary · Node.js/Express · Docker
 
-To ensure a continuous UI at **60 FPS**, the ML model inference is offloaded to a separate Web Worker thread:
-- **Main Thread:** Handles UI execution, `<video>` rendering stream, Mapbox GL updates, and bounding boxes drawing dynamically on the canvas.
-- **Worker Thread:** Initializes TensorFlow.js (`worker.js`), receives `ImageBitmap` frames from the camera, applies object detection + NMS (Non-Maximum Suppression), and safely returns the geometric results without blocking the UI.
+## Repository map
 
----
+```
+demo/            standalone demo (no backend)
+js/worker.js     inference, NMS and tracking state machine
+js/              web app modules (upload, live detection, dashboard)
+pages/           SPA page fragments
+assets/models/   TF.js models
+ios-app/         native SwiftUI app
+firestore.rules  security rules · tests/rules/ emulator tests
+server.js        local/Docker server · admin-tools/ Cloudinary cleanup
+```
 
-## 📱 Screenshots
+## Running the full app
 
-| Static Detection | Dashboard Map | Report Table |
-|:---:|:---:|:---:|
-| <img src="assets/screenshots/static_detection.png" width="250" alt="Static Detection View"/> | <img src="assets/screenshots/dashboard_map.png" width="250" alt="Dashboard Map View"/> | <img src="assets/screenshots/report_table.png" width="250" alt="Report Table View"/> |
+The full app needs your own Firebase project, Cloudinary account and Mapbox token. Copy the variables listed in [`CLAUDE.md`](CLAUDE.md) into `.env`, then:
 
----
+```bash
+npm install && npm start   # http://localhost:3000
+```
 
-## 🛡️ Security Rules
+## Limitations and next steps
 
-All queries to the Firestore database are verified by Firebase Security Rules.
-- **Users:** Read context is open to authenticated users; users can update their own profile data without impersonating an admin.
-- **Reports:** Authenticated users can create and read. Only system admins are officially authorized to modify/delete reports or approve invalid reports.
+- Model accuracy hasn't been benchmarked on a held-out set in this repo, so the confidence scores aren't calibrated accuracy figures.
+- The iOS offline queue (milestone M1) is in progress. Detection quality, live UX and performance work are planned in [`ios-app/HazardDetection/docs`](ios-app/HazardDetection/docs/UPGRADE_ROADMAP.md).
+- Images are uploaded with an unsigned Cloudinary preset. Signed uploads would be the next hardening step.
 
----
+## Credits and licensing
 
-## 🤝 Contributing
-
-Contributions, issues, and feature requests are welcome! Feel free to check the issues page or open a Pull Request.
-
-## 📝 License
-
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
+- Models are trained with [Ultralytics YOLO](https://github.com/ultralytics/ultralytics), which is licensed **AGPL-3.0**. Use of the model files follows that license.
+- Demo sample photos come from Wikimedia Commons under CC0 or CC BY 4.0. See [credits](demo/samples/CREDITS.md).
+- A license for the application code hasn't been chosen yet. Until one is added, all rights are reserved by the authors.

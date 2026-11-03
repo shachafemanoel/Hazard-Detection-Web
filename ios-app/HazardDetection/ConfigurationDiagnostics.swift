@@ -134,7 +134,7 @@ struct ConfigurationDiagnostics {
             for service in services where !service.isConfigured {
                 print("  • Configure \(service.name)")
             }
-            print("\nSee CONFIGURATION_DEBUG.md for detailed setup instructions")
+            print("\nSee FIREBASE_SETUP.md for setup instructions")
         }
         print(String(repeating: "=", count: 50) + "\n")
     }

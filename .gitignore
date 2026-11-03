@@ -46,3 +46,7 @@ admin-tools/node_modules/
 
 # iOS secrets
 ios-app/HazardDetection/Secrets.xcconfig
+
+# Local tool and IDE state
+.claude/settings.local.json
+xcuserdata/

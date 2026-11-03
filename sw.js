@@ -2,7 +2,7 @@
 // Service Worker - Road Hazard Detection PWA
 // ============================================
 
-const CACHE_VERSION = '20'; // PWA auto-update: controlled skipWaiting via message
+const CACHE_VERSION = '21'; // PWA auto-update: controlled skipWaiting via message
 const CACHE_NAME = 'hazard-detect-v' + CACHE_VERSION;
 const ASSETS_TO_CACHE = [
   '/',
@@ -33,8 +33,8 @@ const ASSETS_TO_CACHE = [
   '/manifest.json',
   '/assets/icons/icon-192.png',
   '/assets/icons/icon-512.png',
-  '/assets/screenshots/static_detection.png',
-  '/assets/screenshots/dashboard_map.png',
+  '/assets/screenshots/static_detection.jpg',
+  '/assets/screenshots/dashboard_map.jpg',
   '/assets/screenshots/report_table.png',
   '/assets/models/YOLO12n/model.json',
   '/assets/models/YOLO12n/group1-shard1of1.bin',

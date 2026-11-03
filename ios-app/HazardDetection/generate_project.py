@@ -88,12 +88,6 @@ IDs = {
     "fileGoogleService": uid(),
     "bfGoogleService":   uid(),
     # Images
-    "filePng1":         uid(),
-    "bfPng1":           uid(),
-    "filePng2":         uid(),
-    "bfPng2":           uid(),
-    "filePng3":         uid(),
-    "bfPng3":           uid(),
     # Reporting module
     "fileReportDraft":              uid(),
     "bfReportDraft":                uid(),
@@ -154,9 +148,6 @@ SWIFT_FILES = [
 ]
 
 PNG_FILES = [
-    ("dashboard_map.png",     "filePng1", "bfPng1"),
-    ("report_table.png",      "filePng2", "bfPng2"),
-    ("static_detection.png",  "filePng3", "bfPng3"),
 ]
 
 def pbxproj():
@@ -251,9 +242,6 @@ def pbxproj():
 \t\t\t\t{I['fileGoogleService']} /* GoogleService-Info.plist */,
 \t\t\t\t{I['fileModel']} /* best.mlpackage */,
 \t\t\t\t{I['fileModelC']} /* best.mlmodelc */,
-\t\t\t\t{I['filePng1']} /* dashboard_map.png */,
-\t\t\t\t{I['filePng2']} /* report_table.png */,
-\t\t\t\t{I['filePng3']} /* static_detection.png */,
 \t\t\t);
 \t\t\tpath = HazardDetection;
 \t\t\tsourceTree = "<group>";
@@ -323,9 +311,6 @@ def pbxproj():
 \t\t\t\t{I['bfGoogleService']} /* GoogleService-Info.plist in Resources */,
 \t\t\t\t{I['bfModel']} /* best.mlpackage in Resources */,
 \t\t\t\t{I['bfModelC']} /* best.mlmodelc in Resources */,
-\t\t\t\t{I['bfPng1']} /* dashboard_map.png in Resources */,
-\t\t\t\t{I['bfPng2']} /* report_table.png in Resources */,
-\t\t\t\t{I['bfPng3']} /* static_detection.png in Resources */,
 \t\t\t);
 \t\t\trunOnlyForDeploymentPostprocessing = 0;
 \t\t}};

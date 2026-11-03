@@ -35,9 +35,6 @@
 		DBD160CA48E745E8A10BCED1 /* best.mlmodelc in Resources */ = {isa = PBXBuildFile; fileRef = 6A0C466182EB4E25A47E105C /* best.mlmodelc */; };
 		9A33045A711D4A81A47104D9 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = E015A05FD8BC48D3A481C3D9 /* Assets.xcassets */; };
 		CFBA421D52364B21A3D54032 /* GoogleService-Info.plist in Resources */ = {isa = PBXBuildFile; fileRef = F90B916A5B31425AA498C6CB /* GoogleService-Info.plist */; };
-		697D5BDEBE3B4177A113649C /* dashboard_map.png in Resources */ = {isa = PBXBuildFile; fileRef = 45B10CCEE99A4C5CAD801281 /* dashboard_map.png */; };
-		F348A532FCA74DF98316C75B /* report_table.png in Resources */ = {isa = PBXBuildFile; fileRef = 63647902074B4FCB881CC320 /* report_table.png */; };
-		F17D16F174E0443B9265546B /* static_detection.png in Resources */ = {isa = PBXBuildFile; fileRef = EE0F8165890F469D9B77C3D2 /* static_detection.png */; };
 		DA4A7841EC714119924DB69C /* FirebaseCore in Frameworks */ = {isa = PBXBuildFile; productRef = BF9DCCFC79544A69AA90892D /* FirebaseCore */; };
 		5F0ED1E81112417D846E4E7F /* FirebaseAuth in Frameworks */ = {isa = PBXBuildFile; productRef = 15D72536B0574943840FC467 /* FirebaseAuth */; };
 		7D828B249DB64E74B174CDC7 /* FirebaseFirestore in Frameworks */ = {isa = PBXBuildFile; productRef = BD7B0F0379E0499EB6A99BAF /* FirebaseFirestore */; };
@@ -78,9 +75,6 @@
 		6A0C466182EB4E25A47E105C /* best.mlmodelc */ = {isa = PBXFileReference; lastKnownFileType = wrapper.pbobjc; path = best.mlmodelc; sourceTree = "<group>"; };
 		E015A05FD8BC48D3A481C3D9 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		F90B916A5B31425AA498C6CB /* GoogleService-Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = "GoogleService-Info.plist"; sourceTree = "<group>"; };
-		45B10CCEE99A4C5CAD801281 /* dashboard_map.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = dashboard_map.png; sourceTree = "<group>"; };
-		63647902074B4FCB881CC320 /* report_table.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = report_table.png; sourceTree = "<group>"; };
-		EE0F8165890F469D9B77C3D2 /* static_detection.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = static_detection.png; sourceTree = "<group>"; };
 		B2C3D4E5F6A7B8C9D0E1F2A3 /* Persistence/PendingReport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Persistence/PendingReport.swift; sourceTree = "<group>"; };
 		D4E5F6A7B8C9D0E1F2A3B4C5 /* Persistence/HazardModelContainer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Persistence/HazardModelContainer.swift; sourceTree = "<group>"; };
 		F6A7B8C9D0E1F2A3B4C5D6E7 /* Networking/BackgroundUploadCoordinator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Networking/BackgroundUploadCoordinator.swift; sourceTree = "<group>"; };
@@ -154,9 +148,6 @@
 				F90B916A5B31425AA498C6CB /* GoogleService-Info.plist */,
 				BB5919F6BB7842C3BDAC3380 /* best.mlpackage */,
 				6A0C466182EB4E25A47E105C /* best.mlmodelc */,
-				45B10CCEE99A4C5CAD801281 /* dashboard_map.png */,
-				63647902074B4FCB881CC320 /* report_table.png */,
-				EE0F8165890F469D9B77C3D2 /* static_detection.png */,
 			);
 			path = HazardDetection;
 			sourceTree = "<group>";
@@ -226,9 +217,6 @@
 				CFBA421D52364B21A3D54032 /* GoogleService-Info.plist in Resources */,
 				6D649820B1364B1E8F83AFBC /* best.mlpackage in Resources */,
 				DBD160CA48E745E8A10BCED1 /* best.mlmodelc in Resources */,
-				697D5BDEBE3B4177A113649C /* dashboard_map.png in Resources */,
-				F348A532FCA74DF98316C75B /* report_table.png in Resources */,
-				F17D16F174E0443B9265546B /* static_detection.png in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -239,30 +227,6 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				7156B60512814C909E24AA05 /* static_detection.png in Sources */,
-				B337FA7393A6473DB0035C20 /* static_detection.png in Sources */,
-				22D92AAE566D4042A1012C06 /* static_detection.png in Sources */,
-				F5C65202036C435F98F92A66 /* static_detection.png in Sources */,
-				ED1A5A3128DE46EA8345F7E7 /* static_detection.png in Sources */,
-				EA53A7553B4D47358FB51CAC /* static_detection.png in Sources */,
-				3CB2F23CA27A4A7ABC26124F /* static_detection.png in Sources */,
-				BE8B089AB2C74913B0823DF9 /* static_detection.png in Sources */,
-				15267311ACB7432792AA7B21 /* static_detection.png in Sources */,
-				C0296A9EA0E54607AA2C3537 /* static_detection.png in Sources */,
-				F28F6AA9D26B4F8BAC49C231 /* static_detection.png in Sources */,
-				7D445F9313FC4CFBB5F3CD94 /* static_detection.png in Sources */,
-				0849A23651F947E5893F07FA /* static_detection.png in Sources */,
-				790E301286F040A1B9C64F38 /* static_detection.png in Sources */,
-				A417B20C0CC140E7A7CDDDAD /* static_detection.png in Sources */,
-				CE51608FC9A241C389EF83CA /* static_detection.png in Sources */,
-				DAA9F95CFE314E6682262F5A /* static_detection.png in Sources */,
-				3ECEB8A6FB574C2EBDEED283 /* static_detection.png in Sources */,
-				E3670F0EDD6B42848B22AE93 /* static_detection.png in Sources */,
-				B3A64FD69BAA4E5EBE66FEB1 /* static_detection.png in Sources */,
-				65E463ED8EAE48C1880FD297 /* static_detection.png in Sources */,
-				2CC4BD3FF4ED4A7BAE2EE09E /* static_detection.png in Sources */,
-				2894A6DC4A214ACB8ED98E2E /* static_detection.png in Sources */,
-				3F8689E32D9D48D19C6D480B /* static_detection.png in Sources */,
 				A1B2C3D4E5F6A7B8C9D0E1F2 /* Persistence/PendingReport.swift in Sources */,
 				C3D4E5F6A7B8C9D0E1F2A3B4 /* Persistence/HazardModelContainer.swift in Sources */,
 				E5F6A7B8C9D0E1F2A3B4C5D6 /* Networking/BackgroundUploadCoordinator.swift in Sources */,

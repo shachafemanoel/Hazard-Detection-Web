@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Hazard Detection Demo</title>
+  <link rel="icon" type="image/png" href="../assets/icons/icon-192.png" />
+  <link rel="stylesheet" href="demo.css" />
+</head>
+<body>
+  <header class="hero">
+    <p class="eyebrow">Road Hazard Detection · interactive demo</p>
+    <h1>Find potholes and cracks in a photo, right in the browser</h1>
+    <p class="lede">
+      This page runs the project's own YOLO model and Web Worker. Inference happens on your device:
+      no account, no upload, no backend. The report data below is fictional.
+    </p>
+  </header>
+
+  <main>
+    <section class="panel" aria-labelledby="detect-title">
+      <div class="panel-head">
+        <h2 id="detect-title">1. Detect</h2>
+        <div class="model-switch" role="radiogroup" aria-label="Model">
+          <label><input type="radio" name="model" value="static" checked /> YOLO26n · end-to-end</label>
+          <label><input type="radio" name="model" value="live" /> YOLO12n · with NMS</label>
+        </div>
+      </div>
+
+      <div class="detect-grid">
+        <div>
+          <div class="samples" id="samples" aria-label="Sample photos"></div>
+          <label class="file-btn">
+            <input type="file" id="file" accept="image/*" />
+            Use your own photo
+          </label>
+          <dl class="stats">
+            <div><dt>Model</dt><dd id="stat-model">loading…</dd></div>
+            <div><dt>Inference</dt><dd id="stat-time">—</dd></div>
+            <div><dt>Detections</dt><dd id="stat-count">—</dd></div>
+          </dl>
+          <ul class="det-list" id="det-list"></ul>
+        </div>
+        <figure class="stage">
+          <canvas id="canvas" width="960" height="720" aria-label="Detection result"></canvas>
+          <figcaption id="caption">Pick a sample photo to start.</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="panel" aria-labelledby="rules-title">
+      <div class="panel-head">
+        <h2 id="rules-title">2. Who can do what</h2>
+        <div class="model-switch" role="radiogroup" aria-label="Signed-in role">
+          <label><input type="radio" name="role" value="anon" /> Signed out</label>
+          <label><input type="radio" name="role" value="user" checked /> User</label>
+          <label><input type="radio" name="role" value="admin" /> Admin</label>
+        </div>
+      </div>
+      <p class="note">
+        The UI hides buttons, but it isn't the security boundary: any client can call Firestore directly.
+        The actions below are checked against a JavaScript mirror of
+        <a href="../firestore.rules">firestore.rules</a>. The real rules are covered by emulator tests in
+        <a href="../tests/rules/firestore.rules.test.js">tests/rules</a>.
+      </p>
+
+      <div class="actions" id="actions"></div>
+      <div class="log" id="log" aria-live="polite"></div>
+
+      <table class="reports">
+        <thead><tr><th>#</th><th>Type</th><th>Location (fictional)</th><th>Reported</th><th>Status</th></tr></thead>
+        <tbody id="reports"></tbody>
+      </table>
+    </section>
+  </main>
+
+  <footer>
+    <a href="../README.md">Project README</a> · Sample photos: <a href="samples/CREDITS.md">credits</a>
+  </footer>
+
+  <script type="module" src="demo.js"></script>
+</body>
+</html>
