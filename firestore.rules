@@ -8,24 +8,22 @@ service cloud.firestore {
     //
     // Collection: users / Document ID: Firebase Auth UID
     //   - type: string (required) — "user" | "admin"
-    //   - email: string (optional)
-    //   - displayName: string (optional)
+    //   - username, email, displayName, createdAt: optional
     //
     // Collection: reports / Document ID: auto-generated
     //   - id: number (required) — sequential counter
     //   - hazardType: string (required, < 100 chars)
     //   - date: string (required, < 30 chars)
-    //   - createdAt: number (required) — epoch ms
+    //   - createdAt: number (optional) — epoch ms; the web upload flow omits it
     //   - coordinate: GeoPoint (required)
     //   - address: string (required, < 300 chars)
     //   - imageUrl: string (required, may be empty, < 500 chars)
     //   - reportedBy: string (required, < 100 chars)
-    //   - status: string (required) — "new" | "in-progress" | "fixed"
-    //   - description, detectedLabel, detectionConfidence,
-    //     detectionSource, detectionBoundingBox: optional
+    //   - status: string (required) — "new" on create; "in-progress" | "fixed" set by admins
+    //   - other optional fields: see REPORT_FIELDS in isValidNewReport()
     //
     // Collection: metadata / Document ID: "reportCounter"
-    //   - count: number (required) — incremented inside transactions
+    //   - count: number (required) — clients may only advance it by one
     //
     // ===============================================================
 
@@ -49,7 +47,7 @@ service cloud.firestore {
     function isValidReport(data) {
       return data.hazardType is string && data.hazardType.size() > 0 && data.hazardType.size() < 100
           && data.date is string && data.date.size() > 0 && data.date.size() < 30
-          && data.createdAt is number
+          && (!('createdAt' in data)           || data.createdAt is number)
           && data.coordinate is latlng
           && data.address is string && data.address.size() < 300
           && data.reportedBy is string && data.reportedBy.size() > 0 && data.reportedBy.size() < 100
@@ -61,28 +59,55 @@ service cloud.firestore {
           && (!('detectionSource' in data)     || (data.detectionSource is string && data.detectionSource.size() < 50));
     }
 
+    // Every field written by the web (upload.js, live-detection.js) and iOS (BackendServices.swift)
+    // clients. Add new fields here when a client starts writing them.
+    function isValidNewReport(data) {
+      return data.keys().hasOnly([
+          'id', 'clientReportId', 'hazardType', 'date', 'createdAt', 'coordinate', 'address',
+          'imageUrl', 'reportedBy', 'status', 'queuedAt', 'uploadAttempts', 'description',
+          'detectedLabel', 'detectionConfidence', 'detectionSource', 'detectionBoundingBox',
+          'source', 'timestamp', 'speedMetersPerSecond', 'heading', 'horizontalAccuracy',
+          'imageWidth', 'imageHeight', 'modelVersion', 'primaryLabel', 'primaryConfidence',
+          'detections', 'sourceSessionId', 'sourceCandidateIds', 'effectiveThreshold',
+          'gateReasons', 'postProcessed'
+        ]) &&
+        isValidReport(data) &&
+        data.status == 'new';
+    }
+
     // users: owner reads their own doc; admins can read all
-    // create: type must be "user" — prevents self-promotion to admin
+    // create: type must be "user" — prevents self-promotion to admin.
+    // Roles other than 'user' are granted only from the Firebase console or Admin SDK.
     // update: owner can change any field except type
     match /users/{uid} {
       allow read: if isOwner(uid) || isAdmin();
-      allow create: if isOwner(uid) && request.resource.data.type == 'user';
+      allow create: if isOwner(uid) &&
+        request.resource.data.type == 'user' &&
+        request.resource.data.keys().hasOnly(['type', 'username', 'email', 'displayName', 'createdAt']);
       allow update: if isOwner(uid) &&
         !('type' in request.resource.data.diff(resource.data).affectedKeys());
       allow delete: if isAdmin();
     }
 
-    // reports: any authenticated user can read/create (validated); only admins update/delete
+    // reports: any authenticated user can read/create (validated, status "new"); only admins update/delete
     match /reports/{reportId} {
       allow read: if isAuthenticated();
-      allow create: if isAuthenticated() && isValidReport(request.resource.data);
-      allow update: if isAdmin();
-      allow delete: if isAdmin();
+      allow create: if isAuthenticated() && isValidNewReport(request.resource.data);
+      allow update, delete: if isAdmin();
     }
 
-    // metadata/reportCounter: used for sequential ID transactions
-    match /metadata/{docId} {
-      allow read, write: if isAuthenticated();
+    // metadata/reportCounter: sequential report IDs. Clients may only advance the counter by one.
+    match /metadata/reportCounter {
+      allow read: if isAuthenticated();
+      allow create: if isAuthenticated() &&
+        request.resource.data.keys().hasOnly(['count']) &&
+        request.resource.data.count == 1;
+      // Web clients replace the doc with {count}; iOS merges into it. Accept both shapes.
+      allow update: if isAuthenticated() &&
+        (request.resource.data.keys().hasOnly(['count']) ||
+          request.resource.data.diff(resource.data).affectedKeys().hasOnly(['count'])) &&
+        request.resource.data.count == resource.data.get('count', 0) + 1;
+      allow delete: if isAdmin();
     }
   }
 }

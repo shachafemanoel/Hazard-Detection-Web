@@ -2,7 +2,7 @@
 // Dashboard Reports Module (Log + Pagination)
 // ============================================
 
-import { db } from '../firebase-config.js';
+import { auth, db } from '../firebase-config.js';
 import { updateMapMarkers, flyToReport } from './dashboard-map.js';
 import { applyFilters, updateFilterBadge, parseReportDate } from './dashboard-filters.js';
 import {
@@ -139,7 +139,16 @@ export function setupAdminToolbar(isAdmin) {
             cleanupBtn.innerHTML = '<div class="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></div> Cleaning...';
 
             try {
-                const res = await fetch('/api/cleanup', { method: 'POST' });
+                const idToken = await auth.currentUser?.getIdToken();
+                const res = await fetch('/api/cleanup', {
+                    method: 'POST',
+                    headers: idToken ? { Authorization: `Bearer ${idToken}` } : {},
+                });
+
+                if (res.status === 401 || res.status === 403) {
+                    showToast('Only admins can run the cleanup. Please sign in again.', 'error');
+                    return;
+                }
 
                 if (res.status === 404) {
                     showToast('Cleanup API not found. You must run the app locally via "node server.js"', 'error');

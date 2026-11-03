@@ -22,7 +22,16 @@
             "*.npy",
             "PROJECT_SPEC.md",
             ".gitignore",
-            ".DS_Store"
+            ".DS_Store",
+            "ios-app/**",
+            ".claude/**",
+            "Dockerfile",
+            "docker-compose.yml",
+            ".dockerignore",
+            "firestore.rules",
+            "*.md",
+            "**/serviceAccount*.json",
+            "tests/**"
         ],
         "headers": [
             {
