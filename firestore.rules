@@ -50,8 +50,10 @@ service cloud.firestore {
       allow create: if isSignedIn() &&
         request.resource.data.keys().hasOnly(['count']) &&
         request.resource.data.count == 1;
+      // Web clients replace the doc with {count}; iOS merges into it. Accept both shapes.
       allow update: if isSignedIn() &&
-        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['count']) &&
+        (request.resource.data.keys().hasOnly(['count']) ||
+          request.resource.data.diff(resource.data).affectedKeys().hasOnly(['count'])) &&
         request.resource.data.count == resource.data.get('count', 0) + 1;
       allow delete: if isAdmin();
     }

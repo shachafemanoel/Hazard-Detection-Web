@@ -117,6 +117,16 @@ describe('metadata/reportCounter', () => {
         await assertSucceeds(setDoc(counter('bob'), { count: 6 }));
     });
 
+    test('web replace and iOS merge both work when the counter has extra fields', async () => {
+        await env.withSecurityRulesDisabled((ctx) =>
+            setDoc(doc(ctx.firestore(), 'metadata/reportCounter'), { count: 5, legacy: 'x' }));
+        await assertSucceeds(setDoc(counter('bob'), { count: 6 }));
+        await env.withSecurityRulesDisabled((ctx) =>
+            setDoc(doc(ctx.firestore(), 'metadata/reportCounter'), { count: 6, legacy: 'x' }));
+        await assertSucceeds(setDoc(counter('bob'), { count: 7 }, { merge: true }));
+        await assertFails(setDoc(counter('bob'), { count: 8, legacy: 'y' }, { merge: true }));
+    });
+
     test('cannot reset or jump the counter', async () => {
         await env.withSecurityRulesDisabled((ctx) => setDoc(doc(ctx.firestore(), 'metadata/reportCounter'), { count: 5 }));
         await assertFails(setDoc(counter('bob'), { count: 0 }));
