@@ -2,7 +2,7 @@
 // Service Worker - Road Hazard Detection PWA
 // ============================================
 
-const CACHE_VERSION = '20'; // PWA auto-update: controlled skipWaiting via message
+const CACHE_VERSION = '21'; // PWA auto-update: controlled skipWaiting via message
 const CACHE_NAME = 'hazard-detect-v' + CACHE_VERSION;
 const ASSETS_TO_CACHE = [
   '/',
