@@ -6,7 +6,7 @@ Detect potholes and cracks from a phone camera, attach the location, and turn th
 
 ![Detection demo: YOLO26n finds a pothole in a street photo](docs/images/demo-detect.jpg)
 
-**Try it locally (no account, no backend):**
+**Try it:** [open the live demo](https://shachafemanoel.github.io/Hazard-Detection-Web/demo/) (no account, no backend), or run it locally:
 
 ```bash
 python3 -m http.server 8000   # from the repo root
