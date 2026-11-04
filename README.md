@@ -1,5 +1,7 @@
 # Road Hazard Detection
 
+![YOLO](https://img.shields.io/badge/YOLO-TF.js%20%2B%20Core%20ML-00FFFF) ![Firebase](https://img.shields.io/badge/Firebase-Firestore%20rules-FFCA28) ![iOS](https://img.shields.io/badge/iOS-SwiftUI-F05138) ![team](https://img.shields.io/badge/team-2%20people-lightgrey)
+
 Detect potholes and cracks from a phone camera, attach the location, and turn them into reports a city team can triage. Runs as a web PWA and as a native iOS app, with on-device inference on both.
 
 ![Detection demo: YOLO26n finds a pothole in a street photo](docs/images/demo-detect.jpg)
@@ -99,7 +101,7 @@ server.js        local/Docker server · admin-tools/ Cloudinary cleanup
 
 ## Running the full app
 
-The full app needs your own Firebase project, Cloudinary account and Mapbox token. Copy the variables listed in [`CLAUDE.md`](CLAUDE.md) into `.env`, then:
+The full app needs your own Firebase project, Cloudinary account and Mapbox token. Copy [`.env.example`](.env.example) to `.env` and fill it in, then:
 
 ```bash
 npm install && npm start   # http://localhost:3000
