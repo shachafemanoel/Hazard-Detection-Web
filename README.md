@@ -101,11 +101,20 @@ server.js        local/Docker server · admin-tools/ Cloudinary cleanup
 
 ## Running the full app
 
-The full app needs your own Firebase project, Cloudinary account and Mapbox token. Copy [`.env.example`](.env.example) to `.env` and fill it in, then:
+The full app needs your own Firebase project, Cloudinary account and Mapbox token. Copy [`.env.example`](.env.example) to `.env` and fill it in. For the iOS app, copy the example files next to them and fill in your values (do not commit the filled files):
+
+- [`ios-app/HazardDetection/HazardDetection/GoogleService-Info.plist.example`](ios-app/HazardDetection/HazardDetection/GoogleService-Info.plist.example) → `GoogleService-Info.plist`
+- [`ios-app/HazardDetection/HazardDetection/Config.xcconfig.example`](ios-app/HazardDetection/HazardDetection/Config.xcconfig.example) → `Config.xcconfig`
+
+See also [`ios-app/HazardDetection/FIREBASE_SETUP.md`](ios-app/HazardDetection/FIREBASE_SETUP.md). Then:
 
 ```bash
 npm install && npm start   # http://localhost:3000
 ```
+
+## Security
+
+Firebase/Google client config and Cloudinary/Mapbox values belong in local files (`.env`, `GoogleService-Info.plist`, `Config.xcconfig`), not in git. Restrict those keys in Google Cloud (HTTP referrer or iOS bundle ID). [`.gitleaks.toml`](.gitleaks.toml) and [`.pre-commit-config.yaml`](.pre-commit-config.yaml) can scan staged changes. History may still contain earlier client keys; restrict or rotate them rather than rewriting git history.
 
 ## Limitations and next steps
 

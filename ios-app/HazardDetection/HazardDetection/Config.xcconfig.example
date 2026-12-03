@@ -1,0 +1,6 @@
+// Example iOS config. Copy to Config.xcconfig (gitignored) and fill in your values.
+// Do not put real tokens in this example file.
+
+CLOUDINARY_CLOUD_NAME = YOUR_CLOUD_NAME_HERE
+CLOUDINARY_UPLOAD_PRESET = YOUR_UPLOAD_PRESET_HERE
+MAPBOX_ACCESS_TOKEN = YOUR_MAPBOX_PUBLIC_TOKEN
