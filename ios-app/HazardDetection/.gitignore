@@ -98,8 +98,9 @@ Config.xcconfig
 *.xcconfig
 !Config.xcconfig.template
 
-# Firebase configuration (if you want to keep it private)
-# GoogleService-Info.plist
+# Firebase configuration — never commit real plist/xcconfig values
+GoogleService-Info.plist
+GoogleService-Info*.plist
 
 # Environment files
 .env
